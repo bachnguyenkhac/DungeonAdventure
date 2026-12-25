@@ -1,6 +1,7 @@
 using System.Collections;
 using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
+using DungeonAdventure.Items;
 using DungeonAdventure.SaveSystem;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,6 +23,8 @@ namespace DungeonAdventure.Player
         [SerializeField] private MeleeHitbox hitbox;
         [SerializeField] private PlayerBow bow;
         [SerializeField] private EffectPool slashEffect;
+        [Tooltip("Vệt chém của kiếm gỗ, dùng khi chưa có thanh kiếm nào.")]
+        [SerializeField] private EffectPool woodSlashEffect;
         [SerializeField] private AudioClipEventChannel sfxRequested;
         [SerializeField] private AudioClip swingClip;
 
@@ -100,7 +103,8 @@ namespace DungeonAdventure.Player
             Vector2 center = chest + facing * config.attackReach;
             Vector2 size = facing.x != 0f ? new Vector2(config.attackSize.y, config.attackSize.x) : config.attackSize;
 
-            OneShotEffect slash = slashEffect.Get(chest + facing * 0.6f);
+            bool hasSword = session.Profile.Equipment.Get(EquipmentSlotType.Weapon) != null;
+            OneShotEffect slash = (hasSword ? slashEffect : woodSlashEffect).Get(chest + facing * 0.6f);
             slash.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg);
             hitbox.StrikeBox(center, size, new DamageInfo(stats.Current.Attack, chest, config.attackKnockback));
 

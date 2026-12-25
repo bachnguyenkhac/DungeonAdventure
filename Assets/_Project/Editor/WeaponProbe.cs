@@ -312,7 +312,9 @@ namespace DungeonAdventure.EditorTools
 
             Time.timeScale = SlowMotion;
             foreach (double wait in Tap(Key.J)) yield return wait;
-            yield return 0.9d;
+            foreach (double wait in Until(() => SlashEffects().Length > 0)) yield return wait;
+            yield return 0.8d;
+            Check(SlashEffects() == "WoodSlashEffect", $"kiếm gỗ có vệt chém riêng: {SlashEffects()}");
             Shot("weapon-4-sword");
             yield return 0.3d;
             Time.timeScale = 1f;
@@ -408,6 +410,17 @@ namespace DungeonAdventure.EditorTools
             Check(SlotIcon("WeaponMelee") == "Icon_IronSword" && SlotIcon("WeaponBow") == "Icon_IronBow", $"HUD hiện hai món mới: {SlotIcon("WeaponMelee")}, {SlotIcon("WeaponBow")}");
             Shot("skill-1-chest");
             yield return 0.5d;
+
+            foreach (double wait in Tap(Key.Digit1)) yield return wait;
+            Time.timeScale = SlowMotion;
+            foreach (double wait in Tap(Key.J)) yield return wait;
+            foreach (double wait in Until(() => SlashEffects().Length > 0)) yield return wait;
+            yield return 0.8d;
+            Check(SlashEffects() == "SlashEffect", $"kiếm sắt giữ vệt chém trắng: {SlashEffects()}");
+            Shot("skill-1-iron-slash");
+            yield return 0.3d;
+            Time.timeScale = 1f;
+            yield return 0.8d;
         }
 
         private static IEnumerable<double> BowSkill()
@@ -575,6 +588,10 @@ namespace DungeonAdventure.EditorTools
             Transform mark = One<HudView>().transform.Find(slot + "/Selection");
             return mark != null && mark.gameObject.activeInHierarchy;
         }
+
+        /// <summary>Tên các vệt chém đang hiện trên màn hình.</summary>
+        private static string SlashEffects() => string.Join(", ", UnityEngine.Object.FindObjectsByType<OneShotEffect>()
+            .Select(effect => effect.name.Replace("(Clone)", string.Empty)).Where(name => name.Contains("Slash")));
 
         private static string SlotIcon(string slot) => One<HudView>().transform.Find(slot + "/Icon").GetComponent<Image>().sprite.name;
 

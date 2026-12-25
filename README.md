@@ -117,7 +117,7 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 **Công thức chiến đấu**
 
 - Sát thương nhận vào = `max(1, tấn công − phòng thủ)`.
-- **Kiếm**: hồi chiêu 0,45 giây, tầm với 0,85, có thời gian lấy đòn 0,08 giây, đẩy lùi 5.
+- **Kiếm**: hồi chiêu 0,45 giây, tầm với 0,85, có thời gian lấy đòn 0,08 giây, đẩy lùi 5. Kiếm gỗ để lại vệt chém nâu có dăm gỗ, Kiếm sắt để lại vệt trắng.
 - **Cung**: hồi chiêu 0,7 giây, giương cung 0,15 giây, tầm khoảng 9 ô, không giới hạn số tên. Tên bay theo 4 hướng nhân vật đang nhìn, trúng quái đầu tiên và không xuyên tường. Sát thương tính từ tấn công gốc cộng chỉ số của cây cung đang mặc, không hưởng +12 của Kiếm sắt. Có đủ Kiếm sắt và Cung sắt thì mỗi phát tên mạnh bằng một nhát chém, nhưng cung bắn chậm hơn nên sát thương theo thời gian bằng khoảng 64% kiếm.
 - Hai vũ khí dùng chung thời gian hồi nên đổi liên tục không giúp đánh nhanh hơn.
 - **Kỹ năng theo vũ khí đang cầm**: tốn 15 mana, hồi chiêu 4 giây, dùng chung cho cả hai nên đổi vũ khí không dùng được liền. Hình trên ô Q và nút cảm ứng đổi theo vũ khí.
@@ -297,7 +297,7 @@ README.md, CREDITS.md
 | `Managers` | `GameManager` (luồng game, trạng thái, tạm dừng), `SceneLoader`, `AudioManager`, `CameraFollow`, `LevelController`, `MusicStarter`, `BootstrapLoader` |
 | `SaveSystem` | `GameSession`, `PlayerProfile` được lưu/khôi phục qua `SaveData` (kèm `runId`), `JsonFileStorage`, `SaveManager` |
 | `Scoring` | `ScoreRules`, `ScoreBreakdown`, `ScoreEntry`, `Leaderboard`, `LeaderboardData`, `LeaderboardStorage`, `LeaderboardService` |
-| `UI` | `HudView`, `MainMenuView`, `SettingsView`, `PauseView`, `InventoryView`, `InventorySlotView`, `UpgradeView`, `GameOverView`, `VictoryView`, `LeaderboardView`, `LeaderboardRowView`, `ToastView`, `SelectedWeaponIcon`, `TouchControls`, `SafeAreaFitter`, `UIManager`, `RaiseEventButton`, `ButtonSound` |
+| `UI` | `HudView`, `MainMenuView`, `SettingsView`, `PauseView`, `InventoryView`, `InventorySlotView`, `UpgradeView`, `GameOverView`, `VictoryView`, `LeaderboardView`, `LeaderboardRowView`, `ToastView`, `SelectedWeaponIcon`, `SkillIcon`, `TouchControls`, `SafeAreaFitter`, `UIManager`, `RaiseEventButton`, `ButtonSound` |
 
 ### Scene
 

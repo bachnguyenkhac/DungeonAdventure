@@ -48,6 +48,7 @@ namespace DungeonAdventure.EditorTools
             // Nhuộm xanh nhạt để phân biệt với tên của bẫy. Bán kính nhỏ để đi sát tường vẫn bắn dọc tường được.
             BuildProjectile("PlayerArrow", new[] { Sprite("VFX/Arrow") }, 0.1f, GameLayers.PlayerProjectile, EnemyMask,
                 new Color(0.75f, 0.95f, 1f), 0.75f);
+            BuildEffect("WoodSlash", "VFX/WoodSlash", 16f);
             BuildPlayer();
         }
 
@@ -231,7 +232,7 @@ namespace DungeonAdventure.EditorTools
 
             var combat = go.AddComponent<PlayerCombat>();
             Inspector.Set(combat, "session", DataBuilder.Session, "bow", bow, "input", DataBuilder.Input, "config", config, "movement", movement, "playerAnimator", playerAnimator,
-                "stats", stats, "hitbox", hitbox, "slashEffect", DataBuilder.Effect("Slash"), "sfxRequested", SfxChannel, "swingClip", Sfx("Swing"));
+                "stats", stats, "hitbox", hitbox, "slashEffect", DataBuilder.Effect("Slash"), "woodSlashEffect", DataBuilder.Effect("WoodSlash"), "sfxRequested", SfxChannel, "swingClip", Sfx("Swing"));
 
             var skill = go.AddComponent<PlayerSkill>();
             Inspector.Set(skill, "session", DataBuilder.Session, "movement", movement, "bow", bow, "input", DataBuilder.Input, "config", config, "combat", combat, "mana", mana, "stats", stats,

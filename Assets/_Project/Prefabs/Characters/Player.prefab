@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Light2DProvider:
     rid: -2
   m_SelectionSources:
-    rid: 8202860888744263759
+    rid: 8202860888744263766
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 0.9, b: 0.75, a: 1}
   m_Intensity: 0.55
@@ -96,7 +96,7 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
-    - rid: 8202860888744263759
+    - rid: 8202860888744263766
       type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:
         m_SelectedHashCode: 3
@@ -367,6 +367,7 @@ MonoBehaviour:
   hitbox: {fileID: 9098612412425017821}
   bow: {fileID: 6381315193046936417}
   slashEffect: {fileID: 11400000, guid: 6389cd065dbe7514d8eaf4214b52b0b9, type: 2}
+  woodSlashEffect: {fileID: 11400000, guid: 4024268a12375de44a65441c6f1edf08, type: 2}
   sfxRequested: {fileID: 11400000, guid: 0650f397b2ce2074395544e431a50b33, type: 2}
   swingClip: {fileID: 8300000, guid: 5847b7a8ecdf60847837c7fc59702ffa, type: 3}
 --- !u!114 &7834876876879680450
