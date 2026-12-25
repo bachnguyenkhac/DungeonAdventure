@@ -145,7 +145,7 @@ namespace DungeonAdventure.EditorTools
 
             // Đợi thông báo tên tầng biến mất để không che ảnh.
             yield return 2.5d;
-            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, PointBlank, Walls, SwitchingMidShot, HudAndPotions, SwordChest, BowSkill, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, DiagonalMove, ManaRegeneration, Damage, PointBlank, Walls, SwitchingMidShot, HudAndPotions, SwordChest, BowSkill, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
             {
                 foreach (double wait in part())
                 {
@@ -197,6 +197,79 @@ namespace DungeonAdventure.EditorTools
             }
 
             Place(Player.GetComponent<Rigidbody2D>(), home);
+        }
+
+        private static IEnumerable<double> DiagonalMove()
+        {
+            var body = Player.GetComponent<Rigidbody2D>();
+            var movement = Player.GetComponent<PlayerMovement>();
+            Vector2 home = Player.transform.position;
+            foreach (double wait in Tap(Key.D)) yield return wait;
+            foreach ((Key first, Key second, Vector2 direction, Vector2 facing) in new[]
+                     {
+                         (Key.D, Key.W, new Vector2(1f, 1f), Vector2.right), (Key.W, Key.A, new Vector2(-1f, 1f), Vector2.up),
+                         (Key.A, Key.S, new Vector2(-1f, -1f), Vector2.left), (Key.S, Key.D, new Vector2(1f, -1f), Vector2.down)
+                     })
+            {
+                Place(body, home);
+                Hold(first);
+                yield return 0.15d;
+                Hold(first, second);
+                yield return 0.2d;
+                Vector2 velocity = body.linearVelocity;
+                Check(Vector2.Dot(velocity.normalized, direction.normalized) > 0.99f && Mathf.Abs(velocity.magnitude - movement.Speed) < 0.1f,
+                    $"giữ {first}+{second} thì đi chéo, nhanh bằng đi thẳng: vận tốc {velocity}");
+                Check(movement.Facing == facing, $"đi chéo vẫn quay mặt theo hướng bấm trước: {movement.Facing}");
+                if (first == Key.D)
+                {
+                    Shot("move-1-diagonal");
+                    yield return 0.1d;
+                }
+
+                Hold();
+                yield return 0.15d;
+            }
+
+            // Ép chéo vào tường dưới của phòng thì phải trượt dọc tường, không đứng khựng.
+            Place(body, home);
+            Hold(Key.S);
+            yield return 1.6d;
+            Hold(Key.S, Key.A);
+            yield return 0.1d;
+            float from = body.position.x;
+            float since = Time.time;
+            yield return 0.4d;
+            float slide = (from - body.position.x) / (Time.time - since);
+            Hold();
+            Check(slide > 2.4f, $"đi chéo vào tường thì trượt dọc tường: {slide:0.0} ô mỗi giây");
+            yield return 0.2d;
+            Place(body, home);
+        }
+
+        private static IEnumerable<double> ManaRegeneration()
+        {
+            var mana = Player.GetComponent<PlayerMana>();
+            int max = Session.Stats.MaxMana;
+            mana.Restore(max);
+            mana.TrySpend(20);
+            int before = Session.Profile.Mana;
+            float since = Time.time;
+            yield return 5.5d;
+            float seconds = Time.time - since;
+            int gained = Session.Profile.Mana - before;
+            Check(Mathf.Abs(gained - seconds) <= 1.1f, $"mana tự hồi 1 điểm mỗi giây: {gained} điểm sau {seconds:0.0} giây");
+
+            Click("PauseButton");
+            yield return 0.3d;
+            before = Session.Profile.Mana;
+            yield return 2.5d;
+            Check(Session.Profile.Mana == before, $"tạm dừng thì mana không hồi: {before} thành {Session.Profile.Mana}");
+            ProjectAssets.Event<GameEventChannel>("ResumeRequested").Raise();
+            yield return 0.4d;
+
+            mana.Restore(max);
+            yield return 1.5d;
+            Check(Session.Profile.Mana == max, $"đầy rồi thì không hồi quá: {Session.Profile.Mana}/{max}");
         }
 
         private static IEnumerable<double> Damage()
@@ -365,11 +438,11 @@ namespace DungeonAdventure.EditorTools
             int manaBefore = Session.Profile.Mana;
             foreach (double wait in Tap(Key.K)) yield return wait;
             yield return 0.2d;
-            Check(health.Current == healthBefore + 40 && Potions(DataBuilder.HealthPotion) == 2 && Session.Profile.Mana == manaBefore,
+            Check(health.Current == healthBefore + 40 && Potions(DataBuilder.HealthPotion) == 2 && Regenerated(manaBefore),
                 $"K hồi máu: {healthBefore} lên {health.Current}, còn {Potions(DataBuilder.HealthPotion)} bình");
             foreach (double wait in Tap(Key.L)) yield return wait;
             yield return 0.2d;
-            Check(Session.Profile.Mana == manaBefore + 25 && Potions(DataBuilder.ManaPotion) == 2,
+            Check(Regenerated(manaBefore + 25) && Potions(DataBuilder.ManaPotion) == 2,
                 $"L hồi mana: {manaBefore} lên {Session.Profile.Mana}, còn {Potions(DataBuilder.ManaPotion)} bình");
 
             // Máu và mana vẫn chưa đầy, nên nếu phím lọt qua bảng thì chắc chắn sẽ thấy khác.
@@ -456,7 +529,7 @@ namespace DungeonAdventure.EditorTools
             bool fanned = angles.Length == 3 && Mathf.Abs(angles[1]) < 0.5f && Mathf.Abs(angles[0] + angles[2]) < 0.5f && angles[2] > 5f;
             Check(most == 3 && fanned, $"Q khi cầm cung bắn 3 mũi tên xòe ra: {most} mũi, góc {string.Join(" ", angles.Select(angle => angle.ToString("0")))}");
             Check(spins == spinsBefore, "Q khi cầm cung không còn ra Chém xoáy");
-            Check(manaBefore - Session.Profile.Mana == 15, $"skill cung tốn 15 mana: {manaBefore} còn {Session.Profile.Mana}");
+            Check(Regenerated(manaBefore - 15), $"skill cung tốn 15 mana: {manaBefore} còn {Session.Profile.Mana}");
             Check(healthBefore - health.Current == 72, $"Loạt tên trúng Slime cách 5 ô gây x3 phát thường (24): {healthBefore} còn {health.Current}");
             Check(Player.GetComponent<PlayerMovement>().CanMove && !Player.GetComponent<PlayerCombat>().IsBusy && !Bow.IsDrawn, "bắn xong thì cất cung và đi lại được");
 
@@ -466,7 +539,7 @@ namespace DungeonAdventure.EditorTools
             foreach (double wait in Tap(Key.Q)) yield return wait;
             yield return 0.2d;
             Check(SlotIcon("Skill") == "Icon_Spin", $"cầm kiếm thì ô Q hiện Chém xoáy: {SlotIcon("Skill")}");
-            Check(Session.Profile.Mana == manaBefore && spins == spinsBefore, "đang hồi chiêu thì đổi sang kiếm cũng chưa dùng được skill");
+            Check(Session.Profile.Mana >= manaBefore && spins == spinsBefore, "đang hồi chiêu thì đổi sang kiếm cũng chưa dùng được skill");
             yield return 3.5d;
             foreach (double wait in Tap(Key.Q)) yield return wait;
             yield return 0.2d;
@@ -609,6 +682,9 @@ namespace DungeonAdventure.EditorTools
         private static bool HasButton(string name) => UnityEngine.Object.FindObjectsByType<Button>().Any(button => button.name == name);
 
         private static int Potions(ItemData potion) => Session.Profile.Inventory.CountOf(potion);
+
+        /// <summary>Mana tự hồi trong lúc chờ nên được phép nhỉnh hơn vài điểm.</summary>
+        private static bool Regenerated(int expected) => Session.Profile.Mana >= expected && Session.Profile.Mana <= expected + 3;
 
         private static string Loadout() =>
             $"{Session.Profile.SelectedWeapon}, {Potions(DataBuilder.HealthPotion)} máu, {Potions(DataBuilder.ManaPotion)} mana";

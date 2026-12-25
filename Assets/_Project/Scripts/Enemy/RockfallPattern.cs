@@ -7,7 +7,7 @@ namespace DungeonAdventure.Enemy
 {
     /// <summary>
     /// Chọn chỗ đá rơi: một viên ngay chỗ người chơi, các viên còn lại đặt chéo xung quanh.
-    /// Bốn đường thẳng lên, xuống, trái, phải luôn để trống vì nhân vật chỉ đi theo bốn hướng đó.
+    /// Bốn đường thẳng lên, xuống, trái, phải luôn để trống để đi thẳng hướng nào cũng né được.
     /// </summary>
     public static class RockfallPattern
     {

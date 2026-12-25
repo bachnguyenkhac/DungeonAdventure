@@ -37,7 +37,7 @@ Game được xây dựng hoàn toàn bằng code: dữ liệu cân bằng, Pref
 
 | Hành động | Bàn phím / chuột | Gamepad | Trên màn hình cảm ứng |
 | --- | --- | --- | --- |
-| Di chuyển | W A S D, phím mũi tên | Cần trái | Joystick ảo bên trái |
+| Di chuyển 8 hướng (giữ hai phím để đi chéo) | W A S D, phím mũi tên | Cần trái | Joystick ảo bên trái |
 | Tấn công bằng vũ khí đang chọn | J, chuột trái | Nút West (X) | Nút đánh (hình vũ khí đang chọn) |
 | Chọn kiếm | 1 | D-pad trái | Nút kiếm |
 | Chọn cung | 2 | D-pad phải | Nút cung |
@@ -108,10 +108,10 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 | Chỉ số | Giá trị gốc | Tăng theo cấp / nâng cấp |
 | --- | --- | --- |
 | Máu tối đa | 100 | +10 mỗi cấp, +10 mỗi lần nâng cấp ở bàn thờ, cộng thêm từ trang bị |
-| Mana tối đa | 50 | Cố định (hồi đầy khi lên cấp, uống thuốc mana) |
+| Mana tối đa | 50 | Cố định (tự hồi 1 mana mỗi giây, hồi đầy khi lên cấp, uống thuốc mana) |
 | Tấn công | 12 | +2 mỗi cấp, +2 mỗi lần nâng cấp, cộng thêm từ trang bị |
 | Phòng thủ | 2 | +1 mỗi 2 cấp, +1 mỗi lần nâng cấp, cộng thêm từ trang bị |
-| Tốc độ di chuyển | 4 | – |
+| Tốc độ di chuyển | 4 (đi chéo cũng vậy) | – |
 | Cấp tối đa | 10 | Kinh nghiệm cần để lên cấp: `cấp hiện tại × 50` |
 
 **Công thức chiến đấu**
@@ -289,7 +289,7 @@ README.md, CREDITS.md
 | Thư mục | Nội dung |
 | --- | --- |
 | `Core` | Các kênh sự kiện (`EventChannel`, `StringEventChannel`, `AudioClipEventChannel`, `GameStateEventChannel`…), `GameSettings`, `GameState`, `SceneNames`, `ComponentPool`, `PersistentId`, `SpriteLoop` |
-| `Player` | `PlayerProfile`, `ProgressionRules`, `StatBlock`, `PlayerStats`, `PlayerCombat`, `PlayerBow`, `WeaponSlot`, `PlayerMovement`, `PlayerSkill`, `PlayerLevel`, `PlayerMana`, `PlayerInteractor`, `InputReader`, `PlayerAnimator`, `PlayerCharacter`, `PlayerConfig` |
+| `Player` | `PlayerProfile`, `ProgressionRules`, `StatBlock`, `PlayerStats`, `PlayerCombat`, `PlayerBow`, `WeaponSlot`, `PlayerMovement`, `PlayerSkill`, `PlayerLevel`, `PlayerMana`, `ManaRegeneration`, `MoveDirection`, `PlayerInteractor`, `InputReader`, `PlayerAnimator`, `PlayerCharacter`, `PlayerConfig` |
 | `Enemy` | `EnemyController`, `EnemyStateMachine` và các trạng thái `Idle/Patrol/Chase/Attack/Hurt/Death`, `EnemySensor`, `EnemyMovement`, `EnemyData`, `MeleeAttack`, `RangedAttack`, `BossController`, `BossMoves`, `RockfallAttack`, `RockfallPattern`, `EnemyStrength`, `NavigationGrid`, `GridPathfinder`, `LootDropper` |
 | `Combat` | `Health`, `DamageCalculator`, `DamageInfo`, `MeleeHitbox`, `Projectile`, `ProjectilePool`, `EffectPool`, `DamagePopup`, `DamagePopupPool`, `HitFlash` |
 | `Items` | `ItemData`, `ConsumableData`, `EquipmentData`, `ItemDatabase`, `ItemPickup`, `Chest`, `LockedDoor`, `SavePoint`, `UpgradeAltar`, `LevelExit`, `SpikeTrap`, `ArrowTrap` |
@@ -347,9 +347,9 @@ Trong menu **Dungeon Adventure** của Unity Editor:
 | **Rebuild player, HUD and main menu** | Chỉ dựng lại dữ liệu, nhân vật, giao diện và menu chính, không đụng tới ba màn hầm ngục | `Logs/DungeonAdventure/build-player.txt` |
 | **Rebuild boss and floors** | Dựng lại dữ liệu, Boss và cả ba tầng sau khi chỉnh độ khó hoặc đồ trong rương | `Logs/DungeonAdventure/build-floors.txt` |
 
-**102 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
+**104 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
 
-- `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 4 hướng.
+- `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 8 hướng và nhìn 4 hướng, mana tự hồi.
 - `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+12 tấn công, +2 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau, Cung sắt yếu hơn kiếm và thay Cung gỗ đúng cách.
 - `DungeonBalanceTests`: hệ số quái từng tầng, số nhát hạ quái và máu mất ở Tầng 2, rương Tầng 1 và Tầng 2, mã lưu không trùng.
 - `BossTests`: chỉ số Boss, tỉ lệ chọn chiêu, chỗ đá rơi và luôn có đường né ở mọi ô của tầng Boss.

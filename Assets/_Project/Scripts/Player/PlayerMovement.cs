@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DungeonAdventure.Player
 {
-    /// <summary>Di chuyển 4 hướng bằng Rigidbody2D, kèm lực đẩy lùi khi trúng đòn.</summary>
+    /// <summary>Di chuyển 8 hướng bằng Rigidbody2D, kèm lực đẩy lùi khi trúng đòn.</summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PlayerMovement : MonoBehaviour
     {
@@ -11,9 +11,9 @@ namespace DungeonAdventure.Player
         [SerializeField] private InputReader input;
 
         private Rigidbody2D body;
-        private Vector2 lastStraight = Vector2.down;
         private Vector2 knockback;
 
+        /// <summary>Hướng nhìn và hướng đánh, luôn là một trong 4 hướng thẳng.</summary>
         public Vector2 Facing { get; private set; } = Vector2.down;
         public bool IsMoving { get; private set; }
         public float Speed { get; set; } = 4f;
@@ -33,13 +33,7 @@ namespace DungeonAdventure.Player
 
         private void FixedUpdate()
         {
-            Vector2 raw = input.Move;
-            Vector2 direction = CardinalInput.Resolve(raw, lastStraight);
-            if (direction != Vector2.zero && !CardinalInput.IsDiagonal(raw))
-            {
-                lastStraight = direction;
-            }
-
+            Vector2 direction = MoveDirection.Resolve(input.Move);
             if (!CanMove)
             {
                 direction = Vector2.zero;
@@ -48,7 +42,7 @@ namespace DungeonAdventure.Player
             IsMoving = direction != Vector2.zero;
             if (IsMoving)
             {
-                Facing = direction;
+                Facing = MoveDirection.Face(direction, Facing);
             }
 
             body.linearVelocity = direction * Speed + knockback;

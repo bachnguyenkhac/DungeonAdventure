@@ -9,6 +9,8 @@ namespace DungeonAdventure.Player
         [Header("Cấp 1")]
         [Min(1)] public int baseHealth = 100;
         [Min(0)] public int baseMana = 50;
+        [Tooltip("Số mana tự hồi mỗi giây.")]
+        [Min(0f)] public float manaPerSecond = 1f;
         [Min(1)] public int baseAttack = 12;
         [Min(0)] public int baseDefense = 2;
         [Min(0.1f)] public float moveSpeed = 4f;

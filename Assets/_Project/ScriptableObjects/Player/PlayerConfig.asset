@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DungeonAdventure.Runtime::DungeonAdventure.Player.PlayerConfig
   baseHealth: 100
   baseMana: 50
+  manaPerSecond: 1
   baseAttack: 12
   baseDefense: 2
   moveSpeed: 4

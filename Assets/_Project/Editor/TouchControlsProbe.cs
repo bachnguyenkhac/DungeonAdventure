@@ -363,7 +363,7 @@ namespace DungeonAdventure.EditorTools
             ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-8-volley.png"));
             yield return 0.3d;
             Time.timeScale = 1f;
-            Check(icon == "Icon_Volley" && volley == 3 && shots == 1 && manaBefore - profile.Mana == 15, $"cầm cung chạm nút kỹ năng: hình {icon}, {volley} mũi tên, mana {manaBefore} còn {profile.Mana}");
+            Check(icon == "Icon_Volley" && volley == 3 && shots == 1 && manaBefore - profile.Mana >= 12 && manaBefore - profile.Mana <= 15, $"cầm cung chạm nút kỹ năng: hình {icon}, {volley} mũi tên, mana {manaBefore} còn {profile.Mana}");
             shots = 1;
             yield return 1d;
             foreach (double wait in Tap("SelectMelee"))

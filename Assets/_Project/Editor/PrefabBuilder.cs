@@ -6,6 +6,7 @@ using DungeonAdventure.InventorySystem;
 using DungeonAdventure.Items;
 using DungeonAdventure.Player;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using static DungeonAdventure.EditorTools.ProjectAssets;
@@ -205,7 +206,8 @@ namespace DungeonAdventure.EditorTools
         private static void BuildPlayer()
         {
             GameObject go = CreateActor("Player", GameLayers.Player, "Characters/Player/Player_IdleDown_0", "Player", 0.3f, 0.28f,
-                0.8f, out SpriteRenderer visual, out Animator animator, out _);
+                0.8f, out SpriteRenderer visual, out Animator animator, out CircleCollider2D body);
+            body.sharedMaterial = SlipperyMaterial();
             go.tag = "Player";
             AddLight(go, new Color(1f, 0.9f, 0.75f), 0.55f, 5f);
 
@@ -222,7 +224,7 @@ namespace DungeonAdventure.EditorTools
             var stats = go.AddComponent<PlayerStats>();
             Inspector.Set(stats, "session", DataBuilder.Session, "movement", movement);
             var mana = go.AddComponent<PlayerMana>();
-            Inspector.Set(mana, "session", DataBuilder.Session);
+            Inspector.Set(mana, "session", DataBuilder.Session, "config", config);
 
             SpriteRenderer bowRenderer = Renderer("Bow", go.transform, Sprite("VFX/Bow"), 1);
             bowRenderer.enabled = false;
@@ -256,7 +258,7 @@ namespace DungeonAdventure.EditorTools
             var character = go.AddComponent<PlayerCharacter>();
             Inspector.Set(character, "session", DataBuilder.Session, "playerAnchor", DataBuilder.PlayerAnchor,
                 "playerDied", Event<GameEventChannel>("PlayerDied"), "movement", movement, "playerAnimator", playerAnimator,
-                "combat", combat, "disabledOnDeath", new Behaviour[] { combat, bow, skill, interactor, itemUser });
+                "combat", combat, "disabledOnDeath", new Behaviour[] { combat, bow, skill, mana, interactor, itemUser });
             SavePrefab(go, "Characters/Player");
         }
 
@@ -344,6 +346,23 @@ namespace DungeonAdventure.EditorTools
         }
 
         // ---------- Mảnh ghép dùng chung ----------
+
+        /// <summary>Không ma sát, để đi chéo ép vào tường thì trượt dọc tường chứ không bị ghì lại.</summary>
+        private static PhysicsMaterial2D SlipperyMaterial()
+        {
+            const string path = Root + "Settings/Slippery.physicsMaterial2D";
+            var material = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(path);
+            if (material == null)
+            {
+                material = new PhysicsMaterial2D("Slippery");
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.friction = 0f;
+            material.bounciness = 0f;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
 
         private static GameObject CreateActor(string name, int layer, string sprite, string controller, float radius, float offsetY,
             float shadow, out SpriteRenderer visual, out Animator animator, out CircleCollider2D collider)

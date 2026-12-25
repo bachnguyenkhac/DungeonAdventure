@@ -78,12 +78,47 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
-        public void CardinalInput_NeverReturnsDiagonal()
+        public void MoveDirection_SnapsToEightDirectionsAtSameSpeed()
         {
-            Assert.AreEqual(Vector2.zero, CardinalInput.Resolve(new Vector2(0.1f, 0.1f), Vector2.down));
-            Assert.AreEqual(Vector2.right, CardinalInput.Resolve(new Vector2(0.9f, 0.3f), Vector2.down));
-            Assert.AreEqual(Vector2.up, CardinalInput.Resolve(new Vector2(0.7f, 0.7f), Vector2.right));
-            Assert.AreEqual(Vector2.left, CardinalInput.Resolve(new Vector2(-0.7f, 0.7f), Vector2.up));
+            Assert.AreEqual(Vector2.zero, MoveDirection.Resolve(new Vector2(0.1f, 0.1f)));
+            Assert.AreEqual(Vector2.right, MoveDirection.Resolve(new Vector2(0.9f, 0.3f)));
+            Assert.AreEqual(Vector2.down, MoveDirection.Resolve(new Vector2(0f, -1f)));
+            Assert.AreEqual(Vector2.left, MoveDirection.Resolve(new Vector2(-1f, 0f)));
+            foreach (Vector2 corner in new[] { new Vector2(1f, 1f), new Vector2(-1f, 1f), new Vector2(-1f, -1f), new Vector2(1f, -1f) })
+            {
+                Vector2 direction = MoveDirection.Resolve(corner * 0.6f);
+                Assert.AreEqual(1f, direction.magnitude, 0.001f);
+                Assert.AreEqual(1f, Vector2.Dot(direction, corner.normalized), 0.001f);
+            }
+        }
+
+        [Test]
+        public void MoveDirection_FacesOnlyFourDirections()
+        {
+            Vector2 upRight = MoveDirection.Resolve(new Vector2(1f, 1f));
+            Assert.AreEqual(Vector2.right, MoveDirection.Face(upRight, Vector2.right));
+            Assert.AreEqual(Vector2.up, MoveDirection.Face(upRight, Vector2.up));
+            Assert.AreEqual(Vector2.right, MoveDirection.Face(upRight, Vector2.left));
+            Assert.AreEqual(Vector2.up, MoveDirection.Face(Vector2.up, Vector2.right));
+            Assert.AreEqual(Vector2.left, MoveDirection.Face(Vector2.zero, Vector2.left));
+        }
+
+        [Test]
+        public void ManaRegeneration_GivesWholePointsOverTime()
+        {
+            var regeneration = new ManaRegeneration();
+            int total = 0;
+            for (int frame = 0; frame < 605; frame++)
+            {
+                total += regeneration.Tick(1f / 60f, 1f, false);
+            }
+
+            Assert.AreEqual(10, total);
+
+            // Đầy rồi thì không để dành phần lẻ cho lần sau.
+            regeneration.Tick(0.9f, 1f, false);
+            Assert.AreEqual(0, regeneration.Tick(5f, 1f, true));
+            Assert.AreEqual(0, regeneration.Tick(0.5f, 1f, false));
         }
     }
 }
