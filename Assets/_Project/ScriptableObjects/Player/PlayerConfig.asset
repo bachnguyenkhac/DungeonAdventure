@@ -35,6 +35,7 @@ MonoBehaviour:
   skillMultiplier: 1.5
   skillRadius: 1.9
   volleyArrows: 3
+  volleyMultiplier: 3
   volleySpread: 15
   upgradeBaseCost: 50
   upgradeHealth: 10

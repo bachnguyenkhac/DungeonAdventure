@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DungeonAdventure.Combat
@@ -15,14 +16,17 @@ namespace DungeonAdventure.Combat
         private Rigidbody2D body;
         private int attack;
         private float expiresAt;
+        private HashSet<IDamageable> volleyHits;
 
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
         }
 
-        public void Launch(Vector2 direction, float speed, int attackPower)
+        /// <param name="hits">Danh sách chung của các mũi tên trong một loạt: con nào đã trúng thì mũi sau bay xuyên qua, không trúng thêm.</param>
+        public void Launch(Vector2 direction, float speed, int attackPower, HashSet<IDamageable> hits = null)
         {
+            volleyHits = hits;
             attack = attackPower;
             expiresAt = Time.time + lifetime;
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -52,6 +56,11 @@ namespace DungeonAdventure.Combat
             if (hitTarget)
             {
                 var damageable = other.GetComponentInParent<IDamageable>();
+                if (damageable != null && volleyHits != null && !volleyHits.Add(damageable))
+                {
+                    return;
+                }
+
                 damageable?.TakeDamage(new DamageInfo(attack, body.position - body.linearVelocity.normalized, 3f));
             }
 

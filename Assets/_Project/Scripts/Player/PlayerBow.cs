@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
 using DungeonAdventure.Items;
@@ -42,12 +43,13 @@ namespace DungeonAdventure.Player
 
         /// <param name="arrows">Số mũi tên bắn cùng lúc.</param>
         /// <param name="spread">Góc giữa hai mũi tên cạnh nhau, tính bằng độ.</param>
-        public IEnumerator Shoot(Vector2 facing, int arrows = 1, float spread = 0f)
+        /// <param name="multiplier">Hệ số sát thương so với một phát bắn thường.</param>
+        public IEnumerator Shoot(Vector2 facing, int arrows = 1, float spread = 0f, float multiplier = 1f)
         {
             Draw(facing);
             yield return new WaitForSeconds(config.bowWindup);
 
-            Release(facing, arrows, spread);
+            Release(facing, arrows, spread, multiplier);
             yield return new WaitForSeconds(config.bowRecovery);
 
             bowRenderer.enabled = false;
@@ -70,7 +72,7 @@ namespace DungeonAdventure.Player
             bowRenderer.enabled = true;
         }
 
-        private void Release(Vector2 facing, int arrows, float spread)
+        private void Release(Vector2 facing, int arrows, float spread, float multiplier)
         {
             Vector2 chest = (Vector2)transform.position + ChestOffset;
             Vector2 muzzle = chest + facing * MuzzleDistance;
@@ -82,11 +84,13 @@ namespace DungeonAdventure.Player
                 muzzle = chest;
             }
 
+            int attack = Mathf.RoundToInt(stats.Current.BowAttack * multiplier);
+            HashSet<IDamageable> hits = arrows > 1 ? new HashSet<IDamageable>() : null;
             for (int i = 0; i < arrows; i++)
             {
                 float angle = (i - (arrows - 1) * 0.5f) * spread;
                 Vector2 direction = Quaternion.Euler(0f, 0f, angle) * facing;
-                arrowPool.Get(muzzle).Launch(direction, config.arrowSpeed, stats.Current.BowAttack);
+                arrowPool.Get(muzzle).Launch(direction, config.arrowSpeed, attack, hits);
             }
 
             sfxRequested.RaiseIfSet(shootClip);

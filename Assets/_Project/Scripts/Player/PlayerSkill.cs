@@ -63,7 +63,7 @@ namespace DungeonAdventure.Player
         {
             combat.IsBusy = true;
             movement.CanMove = false;
-            yield return bow.Shoot(movement.Facing, config.volleyArrows, config.volleySpread);
+            yield return bow.Shoot(movement.Facing, config.volleyArrows, config.volleySpread, config.volleyMultiplier);
             movement.CanMove = true;
             combat.IsBusy = false;
         }

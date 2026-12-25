@@ -42,8 +42,9 @@ namespace DungeonAdventure.Player
         [Min(0.1f)] public float skillRadius = 1.9f;
 
         [Header("Loạt tên (cung)")]
-        [Tooltip("Mỗi mũi tên mạnh như một phát bắn thường.")]
         [Min(1)] public int volleyArrows = 3;
+        [Tooltip("Sát thương so với một phát bắn thường. Mỗi con quái chỉ trúng một lần trong một loạt.")]
+        [Min(0.1f)] public float volleyMultiplier = 3f;
         [Tooltip("Góc giữa hai mũi tên cạnh nhau, tính bằng độ.")]
         [Min(0f)] public float volleySpread = 15f;
 

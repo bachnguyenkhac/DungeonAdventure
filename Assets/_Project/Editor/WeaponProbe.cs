@@ -430,7 +430,7 @@ namespace DungeonAdventure.EditorTools
             Vector2 home = Player.transform.position;
             EnemyController slime = Slime();
             var health = slime.GetComponent<Health>();
-            health.Heal(100);
+            health.Initialize(1000, 1000, 0);
 
             foreach (double wait in Tap(Key.Digit2)) yield return wait;
             foreach (double wait in Tap(Key.D)) yield return wait;
@@ -457,7 +457,7 @@ namespace DungeonAdventure.EditorTools
             Check(most == 3 && fanned, $"Q khi cầm cung bắn 3 mũi tên xòe ra: {most} mũi, góc {string.Join(" ", angles.Select(angle => angle.ToString("0")))}");
             Check(spins == spinsBefore, "Q khi cầm cung không còn ra Chém xoáy");
             Check(manaBefore - Session.Profile.Mana == 15, $"skill cung tốn 15 mana: {manaBefore} còn {Session.Profile.Mana}");
-            Check(healthBefore - health.Current == 24, $"mỗi mũi mạnh như một phát bắn thường: {healthBefore} còn {health.Current}");
+            Check(healthBefore - health.Current == 72, $"Loạt tên trúng Slime cách 5 ô gây x3 phát thường (24): {healthBefore} còn {health.Current}");
             Check(Player.GetComponent<PlayerMovement>().CanMove && !Player.GetComponent<PlayerCombat>().IsBusy && !Bow.IsDrawn, "bắn xong thì cất cung và đi lại được");
 
             // Hai skill dùng chung hồi chiêu nên đổi vũ khí không được dùng liền.
@@ -472,7 +472,16 @@ namespace DungeonAdventure.EditorTools
             yield return 0.2d;
             Check(spins == spinsBefore + 1 && Arrows().Length == 0, "cầm kiếm bấm Q vẫn là Chém xoáy");
             Shot("skill-3-spin");
-            yield return 0.8d;
+            yield return 4.2d;
+
+            // Áp sát thì cả ba mũi cùng chạm, nhưng một con chỉ được ăn x3 một lần.
+            foreach (double wait in Tap(Key.Digit2)) yield return wait;
+            healthBefore = health.Current;
+            Place(slime.GetComponent<Rigidbody2D>(), (Vector2)Player.transform.position + Vector2.right * 0.5f);
+            yield return 0.2d;
+            foreach (double wait in Tap(Key.Q)) yield return wait;
+            yield return 1d;
+            Check(healthBefore - health.Current == 72, $"Loạt tên trúng Slime áp sát vẫn đúng x3, không thành x9: {healthBefore} còn {health.Current}");
 
             Place(slime.GetComponent<Rigidbody2D>(), home + Vector2.right * 40f);
             foreach (double wait in Tap(Key.Digit2)) yield return wait;

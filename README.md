@@ -122,7 +122,7 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 - Hai vũ khí dùng chung thời gian hồi nên đổi liên tục không giúp đánh nhanh hơn.
 - **Kỹ năng theo vũ khí đang cầm**: tốn 15 mana, hồi chiêu 4 giây, dùng chung cho cả hai nên đổi vũ khí không dùng được liền. Hình trên ô Q và nút cảm ứng đổi theo vũ khí.
   - **Chém xoáy** (kiếm): sát thương `150% tấn công` lên mọi quái trong bán kính 1,9, đẩy lùi mạnh hơn.
-  - **Loạt tên** (cung gỗ hoặc cung sắt): bắn cùng lúc 3 mũi tên xòe ra 15 độ, mỗi mũi mạnh như một phát bắn thường.
+  - **Loạt tên** (cung gỗ hoặc cung sắt): bắn cùng lúc 3 mũi tên xòe ra 15 độ, quái trúng loạt tên chịu sát thương gấp 3 một phát bắn thường (mỗi con chỉ trúng một lần mỗi loạt).
 - Sau khi trúng đòn, nhân vật có 0,6 giây bất tử ngắn để không bị trừ máu liên tục mỗi khung hình.
 - **Máu ảo** hấp thụ sát thương trước: nếu máu ảo còn 30 và nhận 12 sát thương thì máu ảo còn 18, máu thật không đổi; khi máu ảo về 0 mới trừ máu thật.
 
@@ -173,7 +173,7 @@ Bảng trên là chỉ số gốc. Quái thường mạnh dần theo tầng, và
 | Tầng 2 – Hành lang cạm bẫy | `Dungeon_02` | Rương **Giáp da**, rương **Nhẫn sinh lực + Thuốc hồi mana**, bàn thờ nâng cấp, 2 tinh thể lưu, bẫy gai, bẫy tên, chìa khóa, cửa khóa, cổng sang Tầng 3 |
 | Tầng 3 – Sảnh Chúa Ngục | `Dungeon_Boss` | Tinh thể lưu, rương Thuốc hồi máu ×2 + Thuốc hồi mana, Boss **Chúa Ngục**; hạ Boss để thắng |
 
-Bản đồ từng tầng được lưu dưới dạng văn bản trong `Assets/_Project/Editor/Maps/` và được `SceneBuilder` dựng thành Scene, Tilemap, Collider, quái, vật phẩm.
+Bản đồ từng tầng được lưu dưới dạng văn bản trong `Assets/_Project/Editor/Maps/` và được `SceneBuilder` dựng thành Scene, Tilemap, Collider, quái, vật phẩm. Mỗi tầng một hình dạng: Tầng 1 hình chữ thập quanh một sảnh tròn, Tầng 2 là ba hành lang nối nhau như rắn bò, tầng Boss là đấu trường tròn.
 
 ### Bàn thờ nâng cấp
 
