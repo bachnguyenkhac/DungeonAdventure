@@ -348,7 +348,24 @@ namespace DungeonAdventure.EditorTools
 
             Check(profile.SelectedWeapon == WeaponSlot.Bow && shots == 1, $"chạm nút cung rồi nút đánh: bắn {shots} mũi tên");
             ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-6-bow.png"));
-            yield return 0.8d;
+            yield return 4.2d;
+            shots = 0;
+            string icon = Named("Skill").transform.Find("Icon").GetComponent<Image>().sprite.name;
+            manaBefore = profile.Mana;
+            Time.timeScale = 0.2f;
+            foreach (double wait in Tap("Skill"))
+            {
+                yield return wait;
+            }
+
+            yield return 1.2d;
+            int volley = UnityEngine.Object.FindObjectsByType<Projectile>().Count(item => item.gameObject.layer == GameLayers.PlayerProjectile);
+            ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-8-volley.png"));
+            yield return 0.3d;
+            Time.timeScale = 1f;
+            Check(icon == "Icon_Volley" && volley == 3 && shots == 1 && manaBefore - profile.Mana == 15, $"cầm cung chạm nút kỹ năng: hình {icon}, {volley} mũi tên, mana {manaBefore} còn {profile.Mana}");
+            shots = 1;
+            yield return 1d;
             foreach (double wait in Tap("SelectMelee"))
             {
                 yield return wait;
@@ -361,15 +378,17 @@ namespace DungeonAdventure.EditorTools
 
             Check(profile.SelectedWeapon == WeaponSlot.Melee && shots == 1, "chạm nút kiếm rồi nút đánh: chém, không bắn thêm");
 
+            icon = Named("Skill").transform.Find("Icon").GetComponent<Image>().sprite.name;
+            Check(icon == "Icon_Spin", $"cầm kiếm thì nút kỹ năng là Chém xoáy: {icon}");
             CheckWeaponButtons(profile, "đồ ban đầu");
-            foreach (EquipmentData item in new[] { DataBuilder.SteelBow, DataBuilder.IronSword })
+            foreach (EquipmentData item in new[] { DataBuilder.IronBow, DataBuilder.IronSword })
             {
                 profile.Inventory.TryAdd(item);
                 profile.EquipFromInventory(item);
             }
 
             yield return 0.2d;
-            CheckWeaponButtons(profile, "Cung thép và Kiếm sắt");
+            CheckWeaponButtons(profile, "Cung sắt và Kiếm sắt");
             ScreenCapture.CaptureScreenshot(Path.Combine(EditorReport.FolderPath, "touch-7-steel.png"));
             yield return 0.5d;
 

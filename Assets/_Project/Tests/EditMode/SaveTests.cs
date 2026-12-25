@@ -40,6 +40,7 @@ namespace DungeonAdventure.Tests
             session.Profile.Wallet.Add(77);
             session.Profile.Inventory.TryAdd(TestData.Potion, 3);
             session.Profile.Equipment.Equip(TestData.Sword);
+            session.Profile.Equipment.Equip(TestData.IronBow);
             session.Profile.Health = 42;
             session.MarkCompleted("Dungeon_01/K_21_20");
             string before = JsonUtility.ToJson(session.Capture());
@@ -119,14 +120,44 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
-        public void SaveThenLoad_KeepsSteelBow_InsteadOfStartingBow()
+        public void SaveThenLoad_KeepsIronBow_InsteadOfStartingBow()
         {
             session.StartNew();
-            session.Profile.Equipment.Equip(TestData.SteelBow);
+            session.Profile.Equipment.Equip(TestData.IronBow);
             SaveData saved = session.Capture();
             session.StartNew();
             session.Restore(saved);
-            Assert.AreSame(TestData.SteelBow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+            Assert.AreSame(TestData.IronBow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+        }
+
+        /// <summary>Bản lưu đã mở rương Kiếm sắt từ trước khi rương có Cung sắt thì được bù cung.</summary>
+        [Test]
+        public void Restore_SwordWithoutIronBow_GivesIronBow()
+        {
+            session.StartNew();
+            session.Profile.Equipment.Equip(TestData.Sword);
+            session.Restore(session.Capture());
+            Assert.AreSame(TestData.IronBow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+            Assert.AreEqual(1, session.Profile.Inventory.CountOf(TestData.Bow));
+        }
+
+        [Test]
+        public void Restore_WithoutSword_KeepsWoodBow()
+        {
+            session.StartNew();
+            session.Restore(session.Capture());
+            Assert.AreSame(TestData.Bow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+        }
+
+        [Test]
+        public void Restore_IronBowInBag_IsNotDuplicatedOrEquipped()
+        {
+            session.StartNew();
+            session.Profile.Equipment.Equip(TestData.Sword);
+            session.Profile.Inventory.TryAdd(TestData.IronBow);
+            session.Restore(session.Capture());
+            Assert.AreSame(TestData.Bow, session.Profile.Equipment.Get(EquipmentSlotType.Ranged));
+            Assert.AreEqual(1, session.Profile.Inventory.CountOf(TestData.IronBow));
         }
 
         [Test]

@@ -105,11 +105,11 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
-        public void SteelBow_HitsAsHardAsSword_ButShootsSlower()
+        public void IronBow_HitsAsHardAsSword_ButShootsSlower()
         {
             var profile = new PlayerProfile();
             profile.Equipment.Equip(TestData.Sword);
-            profile.Equipment.Equip(TestData.SteelBow);
+            profile.Equipment.Equip(TestData.IronBow);
             StatBlock stats = ProgressionRules.CalculateStats(profile, Config);
             Assert.AreEqual(stats.Attack, stats.BowAttack);
             float ratio = Config.attackCooldown / Config.bowCooldown * stats.BowAttack / stats.Attack;
@@ -117,15 +117,15 @@ namespace DungeonAdventure.Tests
         }
 
         [Test]
-        public void SteelBow_ReplacesWoodBow_AndKeepsItInBag()
+        public void IronBow_ReplacesWoodBow_AndKeepsItInBag()
         {
             var profile = new PlayerProfile();
             profile.Equipment.Equip(TestData.Bow);
-            Assert.IsTrue(profile.Inventory.TryAdd(TestData.SteelBow));
-            Assert.IsTrue(profile.EquipFromInventory(TestData.SteelBow));
-            Assert.AreSame(TestData.SteelBow, profile.Equipment.Get(EquipmentSlotType.Ranged));
+            Assert.IsTrue(profile.Inventory.TryAdd(TestData.IronBow));
+            Assert.IsTrue(profile.EquipFromInventory(TestData.IronBow));
+            Assert.AreSame(TestData.IronBow, profile.Equipment.Get(EquipmentSlotType.Ranged));
             Assert.AreEqual(1, profile.Inventory.CountOf(TestData.Bow));
-            Assert.AreNotSame(TestData.Bow.Icon, TestData.SteelBow.Icon, "Hai cây cung phải khác hình.");
+            Assert.AreNotSame(TestData.Bow.Icon, TestData.IronBow.Icon, "Hai cây cung phải khác hình.");
         }
 
         [Test]

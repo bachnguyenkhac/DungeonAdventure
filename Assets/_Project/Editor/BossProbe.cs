@@ -135,7 +135,7 @@ namespace DungeonAdventure.EditorTools
             // Cấp 4 và đủ đồ của hai tầng đầu, không mua nâng cấp.
             PlayerProfile profile = Session.Profile;
             profile.AddExperience(300, Session.Config);
-            foreach (ItemData item in new[] { DataBuilder.IronSword, DataBuilder.LeatherArmor, DataBuilder.SteelBow, DataBuilder.VitalityRing })
+            foreach (ItemData item in new[] { DataBuilder.IronSword, DataBuilder.LeatherArmor, DataBuilder.IronBow, DataBuilder.VitalityRing })
             {
                 profile.Inventory.TryAdd(item);
                 profile.EquipFromInventory((EquipmentData)item);
@@ -286,7 +286,7 @@ namespace DungeonAdventure.EditorTools
                 {
                     bowChecked = true;
                     Sprite held = Player.transform.Find("Bow").GetComponent<SpriteRenderer>().sprite;
-                    Check(held == DataBuilder.SteelBow.Icon, $"cung trên tay đúng hình cung đang mặc: {held.name}");
+                    Check(held == DataBuilder.IronBow.Icon, $"cung trên tay đúng hình cung đang mặc: {held.name}");
                     Shot("boss-5-steel-bow");
                 }
 

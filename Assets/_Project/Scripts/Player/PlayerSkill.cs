@@ -1,18 +1,22 @@
 using System.Collections;
 using DungeonAdventure.Combat;
 using DungeonAdventure.Core;
+using DungeonAdventure.SaveSystem;
 using UnityEngine;
 
 namespace DungeonAdventure.Player
 {
-    /// <summary>Kỹ năng Chém xoáy: tốn mana, gây sát thương mọi quái xung quanh.</summary>
+    /// <summary>Kỹ năng theo vũ khí đang chọn: kiếm chém xoáy quanh mình, cung bắn một loạt tên xòe ra. Dùng chung mana và hồi chiêu.</summary>
     public sealed class PlayerSkill : MonoBehaviour
     {
         private const float CastDuration = 0.35f;
 
+        [SerializeField] private GameSession session;
         [SerializeField] private InputReader input;
         [SerializeField] private PlayerConfig config;
         [SerializeField] private PlayerCombat combat;
+        [SerializeField] private PlayerMovement movement;
+        [SerializeField] private PlayerBow bow;
         [SerializeField] private PlayerMana mana;
         [SerializeField] private PlayerStats stats;
         [SerializeField] private PlayerAnimator playerAnimator;
@@ -52,10 +56,19 @@ namespace DungeonAdventure.Player
 
             readyAt = Time.time + config.skillCooldown;
             skillUsed.Raise(config.skillCooldown);
-            StartCoroutine(CastRoutine());
+            StartCoroutine(session.Profile.SelectedWeapon == WeaponSlot.Bow ? VolleyRoutine() : SpinRoutine());
         }
 
-        private IEnumerator CastRoutine()
+        private IEnumerator VolleyRoutine()
+        {
+            combat.IsBusy = true;
+            movement.CanMove = false;
+            yield return bow.Shoot(movement.Facing, config.volleyArrows, config.volleySpread);
+            movement.CanMove = true;
+            combat.IsBusy = false;
+        }
+
+        private IEnumerator SpinRoutine()
         {
             combat.IsBusy = true;
             playerAnimator.PlayAttack(CastDuration);

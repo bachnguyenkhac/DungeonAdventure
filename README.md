@@ -22,7 +22,7 @@ Game được xây dựng hoàn toàn bằng code: dữ liệu cân bằng, Pref
 
 - **3 tầng hầm ngục** với địa hình riêng, 5 Scene (`Bootstrap`, `MainMenu`, `Dungeon_01`, `Dungeon_02`, `Dungeon_Boss`).
 - **4 loại quái thường** (Slime, Goblin, Skeleton, Mage) và **Boss Chúa Ngục 2 giai đoạn**.
-- **Chiến đấu real-time**: chém kiếm hoặc bắn cung (đổi nhanh bằng phím 1, 2), kỹ năng Chém xoáy, đẩy lùi, bất tử ngắn sau khi trúng đòn, hiệu ứng trúng đòn và số sát thương bay lên.
+- **Chiến đấu real-time**: chém kiếm hoặc bắn cung (đổi nhanh bằng phím 1, 2), kỹ năng riêng cho từng vũ khí (Chém xoáy, Loạt tên), đẩy lùi, bất tử ngắn sau khi trúng đòn, hiệu ứng trúng đòn và số sát thương bay lên.
 - **Lên cấp và học kỹ năng**: kinh nghiệm từ quái, tối đa cấp 10.
 - **Trang bị và túi đồ**: 20 ô đồ, 4 ô trang bị (Kiếm, Cung, Giáp, Trang sức), tự động mặc trang bị khi nhặt.
 - **Máu ảo**: thanh khiên riêng do Giáp da tạo ra, hấp thụ sát thương trước khi trừ máu thật.
@@ -41,7 +41,7 @@ Game được xây dựng hoàn toàn bằng code: dữ liệu cân bằng, Pref
 | Tấn công bằng vũ khí đang chọn | J, chuột trái | Nút West (X) | Nút đánh (hình vũ khí đang chọn) |
 | Chọn kiếm | 1 | D-pad trái | Nút kiếm |
 | Chọn cung | 2 | D-pad phải | Nút cung |
-| Chém xoáy (tốn 15 mana) | Q | Nút North (Y) | Nút kỹ năng |
+| Kỹ năng của vũ khí đang cầm (tốn 15 mana) | Q | Nút North (Y) | Nút kỹ năng |
 | Dùng thuốc hồi máu | K | LB | Nút bình máu |
 | Dùng thuốc hồi mana | L | RB | Nút bình mana |
 | Tương tác (rương, cửa, bàn thờ, tinh thể lưu…) | E | Nút South (A) | Nút tương tác |
@@ -118,9 +118,11 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 
 - Sát thương nhận vào = `max(1, tấn công − phòng thủ)`.
 - **Kiếm**: hồi chiêu 0,45 giây, tầm với 0,85, có thời gian lấy đòn 0,08 giây, đẩy lùi 5.
-- **Cung**: hồi chiêu 0,7 giây, giương cung 0,15 giây, tầm khoảng 9 ô, không giới hạn số tên. Tên bay theo 4 hướng nhân vật đang nhìn, trúng quái đầu tiên và không xuyên tường. Sát thương tính từ tấn công gốc cộng chỉ số của cây cung đang mặc, không hưởng +12 của Kiếm sắt. Có đủ Kiếm sắt và Cung thép thì mỗi phát tên mạnh bằng một nhát chém, nhưng cung bắn chậm hơn nên sát thương theo thời gian bằng khoảng 64% kiếm.
+- **Cung**: hồi chiêu 0,7 giây, giương cung 0,15 giây, tầm khoảng 9 ô, không giới hạn số tên. Tên bay theo 4 hướng nhân vật đang nhìn, trúng quái đầu tiên và không xuyên tường. Sát thương tính từ tấn công gốc cộng chỉ số của cây cung đang mặc, không hưởng +12 của Kiếm sắt. Có đủ Kiếm sắt và Cung sắt thì mỗi phát tên mạnh bằng một nhát chém, nhưng cung bắn chậm hơn nên sát thương theo thời gian bằng khoảng 64% kiếm.
 - Hai vũ khí dùng chung thời gian hồi nên đổi liên tục không giúp đánh nhanh hơn.
-- **Chém xoáy**: tốn 15 mana, hồi chiêu 4 giây, sát thương `150% tấn công` lên mọi quái trong bán kính 1,9, đẩy lùi mạnh hơn. Luôn tính theo kiếm dù đang cầm cung.
+- **Kỹ năng theo vũ khí đang cầm**: tốn 15 mana, hồi chiêu 4 giây, dùng chung cho cả hai nên đổi vũ khí không dùng được liền. Hình trên ô Q và nút cảm ứng đổi theo vũ khí.
+  - **Chém xoáy** (kiếm): sát thương `150% tấn công` lên mọi quái trong bán kính 1,9, đẩy lùi mạnh hơn.
+  - **Loạt tên** (cung gỗ hoặc cung sắt): bắn cùng lúc 3 mũi tên xòe ra 15 độ, mỗi mũi mạnh như một phát bắn thường.
 - Sau khi trúng đòn, nhân vật có 0,6 giây bất tử ngắn để không bị trừ máu liên tục mỗi khung hình.
 - **Máu ảo** hấp thụ sát thương trước: nếu máu ảo còn 30 và nhận 12 sát thương thì máu ảo còn 18, máu thật không đổi; khi máu ảo về 0 mới trừ máu thật.
 
@@ -133,7 +135,7 @@ Chỉ số gốc nằm trong `Assets/_Project/ScriptableObjects/Player/PlayerCon
 | Chìa khóa | Chìa khóa | Mở một cửa khóa rồi biến mất | Tối đa 9 |
 | Kiếm sắt | Kiếm | **+12 tấn công** | 1 |
 | Cung gỗ | Cung | **+6 tấn công khi bắn**; có sẵn từ đầu game | 1 |
-| Cung thép | Cung | **+12 tấn công khi bắn**; trong rương Giáp da ở Tầng 2 | 1 |
+| Cung sắt | Cung | **+12 tấn công khi bắn**; nằm cùng rương với Kiếm sắt ở Tầng 1 | 1 |
 | Giáp da | Giáp | **+2 phòng thủ, +40 máu tối đa, +30 máu ảo** | 1 |
 | Nhẫn sinh lực | Trang sức | **+20 máu tối đa** | 1 |
 
@@ -167,8 +169,8 @@ Bảng trên là chỉ số gốc. Quái thường mạnh dần theo tầng, và
 
 | Tầng | Scene | Nội dung chính |
 | --- | --- | --- |
-| Tầng 1 – Lối vào hầm ngục | `Dungeon_01` | Rương **Kiếm sắt**, rương Thuốc hồi máu ×2, chìa khóa, cửa khóa, bẫy gai, tinh thể lưu, cổng sang Tầng 2 |
-| Tầng 2 – Hành lang cạm bẫy | `Dungeon_02` | Rương **Giáp da + Cung thép**, rương **Nhẫn sinh lực + Thuốc hồi mana**, bàn thờ nâng cấp, 2 tinh thể lưu, bẫy gai, bẫy tên, chìa khóa, cửa khóa, cổng sang Tầng 3 |
+| Tầng 1 – Lối vào hầm ngục | `Dungeon_01` | Rương **Kiếm sắt + Cung sắt**, rương Thuốc hồi máu ×2, chìa khóa, cửa khóa, bẫy gai, tinh thể lưu, cổng sang Tầng 2 |
+| Tầng 2 – Hành lang cạm bẫy | `Dungeon_02` | Rương **Giáp da**, rương **Nhẫn sinh lực + Thuốc hồi mana**, bàn thờ nâng cấp, 2 tinh thể lưu, bẫy gai, bẫy tên, chìa khóa, cửa khóa, cổng sang Tầng 3 |
 | Tầng 3 – Sảnh Chúa Ngục | `Dungeon_Boss` | Tinh thể lưu, rương Thuốc hồi máu ×2 + Thuốc hồi mana, Boss **Chúa Ngục**; hạ Boss để thắng |
 
 Bản đồ từng tầng được lưu dưới dạng văn bản trong `Assets/_Project/Editor/Maps/` và được `SceneBuilder` dựng thành Scene, Tilemap, Collider, quái, vật phẩm.
@@ -201,7 +203,7 @@ Không đủ vàng thì nút tương ứng bị khóa; giá của mọi loại n
 - Đường dẫn: `Application.persistentDataPath/save.json` (trên Windows: `%USERPROFILE%\AppData\LocalLow\...`; trên Android: thư mục dữ liệu riêng của ứng dụng).
 - Ghi/đọc bằng `JsonUtility`, kiểm tra lỗi an toàn: file hỏng hoặc thiếu thì bỏ qua, không làm treo game.
 - Nội dung chính: phiên bản, mã lượt chơi (`runId`), Scene hiện tại, điểm hồi sinh, thời gian chơi, cấp, kinh nghiệm, máu, mana, vàng, số lần nâng cấp máu/tấn công/phòng thủ, danh sách vật phẩm trong túi (theo `id` và số lượng), danh sách trang bị đang mặc, vũ khí đang chọn, danh sách đối tượng đã hoàn thành (rương đã mở, cửa đã mở…).
-- Bản lưu cũ chưa có `runId` vẫn đọc được bình thường; khi nạp, game tự sinh mã lượt mới cho lần chơi đó. Bản lưu cũ chưa có cung cũng đọc được: game tự thêm Cung gỗ và chọn kiếm.
+- Bản lưu cũ chưa có `runId` vẫn đọc được bình thường; khi nạp, game tự sinh mã lượt mới cho lần chơi đó. Bản lưu đã có Kiếm sắt nhưng chưa có Cung sắt thì được tặng Cung sắt khi nạp. Bản lưu cũ chưa có cung cũng đọc được: game tự thêm Cung gỗ và chọn kiếm.
 - Bấm **Chơi mới** khi đang có bản lưu thì game hỏi lại trước khi ghi đè.
 
 Ví dụ rút gọn:
@@ -337,19 +339,19 @@ Trong menu **Dungeon Adventure** của Unity Editor:
 | **Test → Unit tests and full playthrough** | Chạy toàn bộ unit test EditMode, sau đó một bot dùng gamepad ảo chơi từ menu tới khi thắng, mở bảng xếp hạng và kiểm tra kỷ lục/thứ hạng | `Logs/DungeonAdventure/playthrough.txt` và ảnh chụp từng mốc (`1-mainmenu.png`, `5-upgrade.png`, `7-boss.png`, `8-victory.png`, `9-leaderboard.png`…) |
 | **Test → Wall collisions** | Đẩy nhân vật vào mọi mặt tường và vật cản ở cả 3 màn, cho quái lao và bắn đạn vào tường | `Logs/DungeonAdventure/walls.txt` |
 | **Test → Touch controls** | Dùng ngón tay ảo chạm thử joystick và mọi nút cảm ứng ở tỉ lệ màn hình 20:9, kiểm tra bố cục ở 20:9 và 4:3 | `Logs/DungeonAdventure/touch.txt` |
-| **Test → Weapons and potions** | Dùng bàn phím ảo thử cung, kiếm, thuốc K/L, lưu game, chơi lại và hỏi trước khi ghi đè, chụp ảnh từng tình huống | `Logs/DungeonAdventure/weapons.txt`, ảnh `weapon-*.png`, `fix-*.png` |
+| **Test → Weapons and potions** | Dùng bàn phím ảo thử cung, kiếm, kỹ năng của từng vũ khí, rương Kiếm sắt, thuốc K/L, lưu game, chơi lại và hỏi trước khi ghi đè, chụp ảnh từng tình huống | `Logs/DungeonAdventure/weapons.txt`, ảnh `weapon-*.png`, `fix-*.png` |
 | **Test → Boss fight** | Kiểm tra chiêu Đá rơi (cảnh báo, trúng, né, Boss chết giữa chiêu) rồi đánh Boss chỉ bằng cung | `Logs/DungeonAdventure/boss.txt`, ảnh `boss-*.png` |
 | **Test → Delete save file** | Xóa file lưu và bảng xếp hạng hiện tại | – |
 | **Build Windows**, **Build Android APK** | Xuất bản Windows / APK Android | `Logs/DungeonAdventure/build-*.txt` |
 | **Rebuild all content** | Dựng lại toàn bộ Prefab, dữ liệu, UI và Scene từ code | `Logs/DungeonAdventure/build-content.txt` |
 | **Rebuild player, HUD and main menu** | Chỉ dựng lại dữ liệu, nhân vật, giao diện và menu chính, không đụng tới ba màn hầm ngục | `Logs/DungeonAdventure/build-player.txt` |
-| **Rebuild boss and floors 2-3** | Dựng lại dữ liệu, Boss, Tầng 2 và Tầng 3 sau khi chỉnh độ khó | `Logs/DungeonAdventure/build-floors.txt` |
+| **Rebuild boss and floors** | Dựng lại dữ liệu, Boss và cả ba tầng sau khi chỉnh độ khó hoặc đồ trong rương | `Logs/DungeonAdventure/build-floors.txt` |
 
-**98 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
+**102 unit test EditMode** (`Assets/_Project/Tests/EditMode`, chạy bằng Test Runner hoặc qua bot):
 
 - `CombatTests`: công thức sát thương, chết một lần, hồi máu tối đa, máu ảo hấp thụ sát thương trước máu thật, nạp máu ảo khi mặc giáp, di chuyển 4 hướng.
-- `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+12 tấn công, +2 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau, Cung thép yếu hơn kiếm và thay Cung gỗ đúng cách.
-- `DungeonBalanceTests`: hệ số quái từng tầng, số nhát hạ quái và máu mất ở Tầng 2, rương Tầng 2, mã lưu không trùng.
+- `ProgressionTests`: kinh nghiệm lên cấp, chỉ số theo cấp, giới hạn cấp tối đa, giá nâng cấp, trang bị thay thế món cũ, tự mặc từ túi, xếp chồng túi đồ, chỉ số với Kiếm sắt + Giáp da (+12 tấn công, +2 phòng thủ, +40 máu tối đa, +30 máu ảo), cung và kiếm không cộng sát thương cho nhau, Cung sắt yếu hơn kiếm và thay Cung gỗ đúng cách.
+- `DungeonBalanceTests`: hệ số quái từng tầng, số nhát hạ quái và máu mất ở Tầng 2, rương Tầng 1 và Tầng 2, mã lưu không trùng.
 - `BossTests`: chỉ số Boss, tỉ lệ chọn chiêu, chỗ đá rơi và luôn có đường né ở mọi ô của tầng Boss.
 - `SaveTests`: lưu rồi đọc lại giữ nguyên tiến trình, file hỏng bị từ chối an toàn, file không tồn tại trả về thất bại, bản lưu cũ không có `runId` vẫn đọc được, `runId` được giữ nguyên sau khi lưu/đọc, bản lưu nhớ vũ khí đang chọn, chơi lại có ít nhất 50% máu.
 - `LeaderboardTests`: công thức điểm khi thắng/thua, giới hạn thưởng thời gian, đếm trang bị đang mặc, sắp xếp top 10, hòa điểm ưu tiên thắng/thời gian/ngày, ghi đè cùng `runId` chỉ khi tốt hơn, nhận diện kỷ lục mới, định dạng số/thời gian, đọc/ghi `leaderboard.json` và từ chối file hỏng/thiếu `entries`.

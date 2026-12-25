@@ -36,6 +36,7 @@ namespace DungeonAdventure.EditorTools
         private static int failures;
         private static int shots;
         private static int swings;
+        private static int spins;
         private static int savedHealth;
         private static readonly List<string> Toasts = new List<string>();
         private static InputSettings.EditorInputBehaviorInPlayMode oldEditorBehavior;
@@ -55,7 +56,7 @@ namespace DungeonAdventure.EditorTools
 
             EditorReport.Begin(Report);
 
-            failures = shots = swings = 0;
+            failures = shots = swings = spins = 0;
             oldEditorBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
             PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Full HD");
             EditorSceneManager.OpenScene(SceneBuilder.ScenePath(SceneNames.Bootstrap));
@@ -116,6 +117,7 @@ namespace DungeonAdventure.EditorTools
         {
             shots += clip.name == "Shoot" ? 1 : 0;
             swings += clip.name == "Swing" ? 1 : 0;
+            spins += clip.name == "Spin" ? 1 : 0;
         }
 
         private static IEnumerator<double> Scenario()
@@ -143,7 +145,7 @@ namespace DungeonAdventure.EditorTools
 
             // Đợi thông báo tên tầng biến mất để không che ảnh.
             yield return 2.5d;
-            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, PointBlank, Walls, SwitchingMidShot, HudAndPotions, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
+            foreach (Func<IEnumerable<double>> part in new Func<IEnumerable<double>>[] { FourDirections, Damage, PointBlank, Walls, SwitchingMidShot, HudAndPotions, SwordChest, BowSkill, SavingAndPrompt, DeathMidShot, RetryAndConfirm })
             {
                 foreach (double wait in part())
                 {
@@ -393,6 +395,76 @@ namespace DungeonAdventure.EditorTools
             }
         }
 
+        private static IEnumerable<double> SwordChest()
+        {
+            Chest chest = UnityEngine.Object.FindObjectsByType<Chest>().First(item => item.GetComponent<PersistentId>().Value.StartsWith("Dungeon_01/1_"));
+            Toasts.Clear();
+            chest.Interact();
+            yield return 0.6d;
+            EquipmentData sword = Session.Profile.Equipment.Get(EquipmentSlotType.Weapon);
+            EquipmentData bow = Session.Profile.Equipment.Get(EquipmentSlotType.Ranged);
+            Check(sword == DataBuilder.IronSword && bow == DataBuilder.IronBow, $"rương Kiếm sắt cho cả hai và mặc luôn: {(sword != null ? sword.DisplayName : "không có kiếm")}, {bow.DisplayName}");
+            Check(Toasts.Count > 0 && Toasts.All(text => text.Contains("Kiếm sắt") && text.Contains("Cung sắt")), $"thông báo nêu đủ hai món: {string.Join(" | ", Toasts)}");
+            Check(SlotIcon("WeaponMelee") == "Icon_IronSword" && SlotIcon("WeaponBow") == "Icon_IronBow", $"HUD hiện hai món mới: {SlotIcon("WeaponMelee")}, {SlotIcon("WeaponBow")}");
+            Shot("skill-1-chest");
+            yield return 0.5d;
+        }
+
+        private static IEnumerable<double> BowSkill()
+        {
+            var mana = Player.GetComponent<PlayerMana>();
+            mana.Restore(100);
+            Vector2 home = Player.transform.position;
+            EnemyController slime = Slime();
+            var health = slime.GetComponent<Health>();
+            health.Heal(100);
+
+            foreach (double wait in Tap(Key.Digit2)) yield return wait;
+            foreach (double wait in Tap(Key.D)) yield return wait;
+            yield return 0.3d;
+            Check(SlotIcon("Skill") == "Icon_Volley", $"cầm cung thì ô Q hiện skill của cung: {SlotIcon("Skill")}");
+            Place(slime.GetComponent<Rigidbody2D>(), (Vector2)Player.transform.position + Vector2.right * 5f);
+            yield return 0.2d;
+            int manaBefore = Session.Profile.Mana;
+            int healthBefore = health.Current;
+            int spinsBefore = spins;
+            int most = 0;
+            float[] angles = new float[0];
+            Time.timeScale = SlowMotion;
+            foreach (double wait in Tap(Key.Q)) yield return wait;
+            foreach (double wait in Until(() => Arrows().Length > 0)) yield return wait;
+            yield return 0.6d;
+            most = Arrows().Length;
+            angles = Arrows().Select(arrow => arrow.GetComponent<Rigidbody2D>().linearVelocity).Select(v => Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg).OrderBy(angle => angle).ToArray();
+            Shot("skill-2-volley");
+            yield return 0.3d;
+            Time.timeScale = 1f;
+            yield return 1d;
+            bool fanned = angles.Length == 3 && Mathf.Abs(angles[1]) < 0.5f && Mathf.Abs(angles[0] + angles[2]) < 0.5f && angles[2] > 5f;
+            Check(most == 3 && fanned, $"Q khi cầm cung bắn 3 mũi tên xòe ra: {most} mũi, góc {string.Join(" ", angles.Select(angle => angle.ToString("0")))}");
+            Check(spins == spinsBefore, "Q khi cầm cung không còn ra Chém xoáy");
+            Check(manaBefore - Session.Profile.Mana == 15, $"skill cung tốn 15 mana: {manaBefore} còn {Session.Profile.Mana}");
+            Check(healthBefore - health.Current == 24, $"mỗi mũi mạnh như một phát bắn thường: {healthBefore} còn {health.Current}");
+            Check(Player.GetComponent<PlayerMovement>().CanMove && !Player.GetComponent<PlayerCombat>().IsBusy && !Bow.IsDrawn, "bắn xong thì cất cung và đi lại được");
+
+            // Hai skill dùng chung hồi chiêu nên đổi vũ khí không được dùng liền.
+            foreach (double wait in Tap(Key.Digit1)) yield return wait;
+            manaBefore = Session.Profile.Mana;
+            foreach (double wait in Tap(Key.Q)) yield return wait;
+            yield return 0.2d;
+            Check(SlotIcon("Skill") == "Icon_Spin", $"cầm kiếm thì ô Q hiện Chém xoáy: {SlotIcon("Skill")}");
+            Check(Session.Profile.Mana == manaBefore && spins == spinsBefore, "đang hồi chiêu thì đổi sang kiếm cũng chưa dùng được skill");
+            yield return 3.5d;
+            foreach (double wait in Tap(Key.Q)) yield return wait;
+            yield return 0.2d;
+            Check(spins == spinsBefore + 1 && Arrows().Length == 0, "cầm kiếm bấm Q vẫn là Chém xoáy");
+            Shot("skill-3-spin");
+            yield return 0.8d;
+
+            Place(slime.GetComponent<Rigidbody2D>(), home + Vector2.right * 40f);
+            foreach (double wait in Tap(Key.Digit2)) yield return wait;
+        }
+
         private static IEnumerable<double> SavingAndPrompt()
         {
             // Rút máu xuống thấp để bản lưu ở đây dùng tiếp cho phần "Chơi lại" và "Tiếp tục".
@@ -503,6 +575,8 @@ namespace DungeonAdventure.EditorTools
             Transform mark = One<HudView>().transform.Find(slot + "/Selection");
             return mark != null && mark.gameObject.activeInHierarchy;
         }
+
+        private static string SlotIcon(string slot) => One<HudView>().transform.Find(slot + "/Icon").GetComponent<Image>().sprite.name;
 
         private static bool IsPromptVisible() => One<HudView>().transform.Find("Prompt").gameObject.activeInHierarchy;
 

@@ -36,12 +36,12 @@ namespace DungeonAdventure.EditorTools
             {
                 [SceneNames.Dungeon01] = (SceneNames.Dungeon02, "Dungeon", 8, 1f, 1f, () => new[]
                 {
-                    new[] { (DataBuilder.IronSword, 1) },
+                    new[] { (DataBuilder.IronSword, 1), (DataBuilder.IronBow, 1) },
                     new[] { (DataBuilder.HealthPotion, 2) }
                 }),
                 [SceneNames.Dungeon02] = (SceneNames.DungeonBoss, "Dungeon", 12, 1.4f, 1.5f, () => new[]
                 {
-                    new[] { (DataBuilder.LeatherArmor, 1), (DataBuilder.SteelBow, 1) },
+                    new[] { (DataBuilder.LeatherArmor, 1) },
                     new[] { (DataBuilder.VitalityRing, 1), (DataBuilder.ManaPotion, 1) }
                 }),
                 [SceneNames.DungeonBoss] = (string.Empty, "Boss", 15, MinionHealth, MinionAttack, () => new[]

@@ -234,7 +234,7 @@ namespace DungeonAdventure.EditorTools
                 "stats", stats, "hitbox", hitbox, "slashEffect", DataBuilder.Effect("Slash"), "sfxRequested", SfxChannel, "swingClip", Sfx("Swing"));
 
             var skill = go.AddComponent<PlayerSkill>();
-            Inspector.Set(skill, "input", DataBuilder.Input, "config", config, "combat", combat, "mana", mana, "stats", stats,
+            Inspector.Set(skill, "session", DataBuilder.Session, "movement", movement, "bow", bow, "input", DataBuilder.Input, "config", config, "combat", combat, "mana", mana, "stats", stats,
                 "playerAnimator", playerAnimator, "hitbox", hitbox, "spinEffect", DataBuilder.Effect("Spin"), "sfxRequested", SfxChannel,
                 "spinClip", Sfx("Spin"), "denyClip", Sfx("Deny"), "skillUsed", Event<FloatEventChannel>("SkillUsed"), "toastRequested", Toast);
 

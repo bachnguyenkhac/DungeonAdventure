@@ -18,7 +18,7 @@ namespace DungeonAdventure.EditorTools
         public static ItemData Key => ProjectAssets.Asset<ItemData>(ProjectAssets.Data + "Items/Key.asset");
         public static ItemData IronSword => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/IronSword.asset");
         public static ItemData WoodBow => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/WoodBow.asset");
-        public static ItemData SteelBow => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/SteelBow.asset");
+        public static ItemData IronBow => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Weapons/IronBow.asset");
         public static ItemData LeatherArmor => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Items/LeatherArmor.asset");
         public static ItemData VitalityRing => ProjectAssets.Asset<EquipmentData>(ProjectAssets.Data + "Items/VitalityRing.asset");
         public static PlayerConfig Config => ProjectAssets.Asset<PlayerConfig>(ProjectAssets.Data + "Player/PlayerConfig.asset");
@@ -42,7 +42,8 @@ namespace DungeonAdventure.EditorTools
                 "slot", EquipmentSlotType.Weapon, "attackBonus", 12);
             Item(WoodBow, "wood_bow", "Cung gỗ", "+6 tấn công khi bắn. Đánh từ xa.", "WoodBow", ItemType.Equipment, 1,
                 "slot", EquipmentSlotType.Ranged, "attackBonus", 6);
-            Item(SteelBow, "steel_bow", "Cung thép", "+12 tấn công khi bắn. Đánh từ xa.", "SteelBow", ItemType.Equipment, 1,
+            // Giữ mã cũ "steel_bow" để bản lưu trước khi đổi tên vẫn đọc được.
+            Item(IronBow, "steel_bow", "Cung sắt", "+12 tấn công khi bắn. Đánh từ xa.", "IronBow", ItemType.Equipment, 1,
                 "slot", EquipmentSlotType.Ranged, "attackBonus", 12);
             Item(LeatherArmor, "leather_armor", "Giáp da", "+2 phòng thủ, +40 máu tối đa, +30 máu ảo.", "LeatherArmor", ItemType.Equipment, 1,
                 "slot", EquipmentSlotType.Armor, "defenseBonus", 2, "maxHealthBonus", 40, "shieldBonus", 30);
@@ -50,8 +51,9 @@ namespace DungeonAdventure.EditorTools
                 "slot", EquipmentSlotType.Accessory, "maxHealthBonus", 20);
 
             var database = ProjectAssets.Asset<ItemDatabase>(ProjectAssets.Data + "Items/ItemDatabase.asset");
-            Inspector.Set(database, "items", new[] { HealthPotion, ManaPotion, Key, IronSword, WoodBow, SteelBow, LeatherArmor, VitalityRing });
-            Inspector.Set(Session, "config", Config, "itemDatabase", database, "startingEquipment", new[] { WoodBow });
+            Inspector.Set(database, "items", new[] { HealthPotion, ManaPotion, Key, IronSword, WoodBow, IronBow, LeatherArmor, VitalityRing });
+            Inspector.Set(Session, "config", Config, "itemDatabase", database, "startingEquipment", new[] { WoodBow },
+                "ironSword", IronSword, "ironBow", IronBow);
             EditorUtility.SetDirty(Config);
             Inspector.Set(Input, "actions", ProjectAssets.Load<InputActionAsset>(ProjectAssets.Root + "Settings/DungeonInputActions.inputactions"));
 

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7228bbb4c38a6fd48b2c63142e49f668
+guid: 916e058c9adaccf41aaf725c7605ac38
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2894271703082757630
-    second: Icon_SteelBow_0
+      213: -8628375360645326667
+    second: Icon_Volley_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -128,12 +128,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Icon_SteelBow_0
+      name: Icon_Volley_0
       rect:
         serializedVersion: 2
-        x: 1
+        x: 0
         y: 0
-        width: 12
+        width: 16
         height: 16
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2029946783b75d7d0800000000000000
-      internalID: -2894271703082757630
+      spriteID: 5b89008135ad14880800000000000000
+      internalID: -8628375360645326667
       vertices: []
       indices: 
       edges: []

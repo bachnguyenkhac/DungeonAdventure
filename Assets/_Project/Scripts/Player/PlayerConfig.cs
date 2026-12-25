@@ -33,11 +33,19 @@ namespace DungeonAdventure.Player
         [Min(0f)] public float bowRecovery = 0.15f;
         [Min(1f)] public float arrowSpeed = 12f;
 
-        [Header("Chém xoáy")]
+        [Header("Kỹ năng (dùng chung cho kiếm và cung)")]
         [Min(0)] public int skillManaCost = 15;
         [Min(0.1f)] public float skillCooldown = 4f;
+
+        [Header("Chém xoáy (kiếm)")]
         [Min(0.1f)] public float skillMultiplier = 1.5f;
         [Min(0.1f)] public float skillRadius = 1.9f;
+
+        [Header("Loạt tên (cung)")]
+        [Tooltip("Mỗi mũi tên mạnh như một phát bắn thường.")]
+        [Min(1)] public int volleyArrows = 3;
+        [Tooltip("Góc giữa hai mũi tên cạnh nhau, tính bằng độ.")]
+        [Min(0f)] public float volleySpread = 15f;
 
         [Header("Bàn thờ nâng cấp")]
         [Min(1)] public int upgradeBaseCost = 50;

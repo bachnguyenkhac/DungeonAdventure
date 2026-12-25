@@ -19,6 +19,10 @@ namespace DungeonAdventure.SaveSystem
         [Tooltip("Mặc sẵn từ đầu game. Bản lưu cũ còn trống ô nào thì cũng được bù món ở ô đó.")]
         [SerializeField] private EquipmentData[] startingEquipment = new EquipmentData[0];
 
+        [Header("Rương Kiếm sắt có kèm Cung sắt")]
+        [SerializeField] private EquipmentData ironSword;
+        [SerializeField] private EquipmentData ironBow;
+
         [NonSerialized] private PlayerProfile profile;
         [NonSerialized] private string runId;
         [NonSerialized] private readonly HashSet<string> completedObjects = new HashSet<string>();
@@ -152,6 +156,7 @@ namespace DungeonAdventure.SaveSystem
             }
 
             EquipStartingItems();
+            AddMissingIronBow();
             profile.SelectedWeapon = Enum.IsDefined(typeof(WeaponSlot), data.selectedWeapon)
                 ? (WeaponSlot)data.selectedWeapon
                 : WeaponSlot.Melee;
@@ -165,6 +170,26 @@ namespace DungeonAdventure.SaveSystem
         public void EnsureMinimumHealth(float ratio)
         {
             profile.Health = Mathf.Max(profile.Health, Mathf.CeilToInt(Stats.MaxHealth * ratio));
+        }
+
+        /// <summary>Bản lưu mở rương Kiếm sắt từ khi rương chưa có Cung sắt thì không lấy lại được, nên bù ở đây.</summary>
+        private void AddMissingIronBow()
+        {
+            if (!Owns(ironSword) || Owns(ironBow))
+            {
+                return;
+            }
+
+            EquipmentData previous = profile.Equipment.Equip(ironBow);
+            if (previous != null)
+            {
+                profile.Inventory.TryAdd(previous);
+            }
+        }
+
+        private bool Owns(EquipmentData item)
+        {
+            return profile.Equipment.Get(item.Slot) == item || profile.Inventory.CountOf(item) > 0;
         }
 
         private void EquipStartingItems()

@@ -18,6 +18,6 @@ namespace DungeonAdventure.Tests
         public static EquipmentData Sword => Load<EquipmentData>("Weapons/IronSword");
         public static EquipmentData Armor => Load<EquipmentData>("Items/LeatherArmor");
         public static EquipmentData Bow => Load<EquipmentData>("Weapons/WoodBow");
-        public static EquipmentData SteelBow => Load<EquipmentData>("Weapons/SteelBow");
+        public static EquipmentData IronBow => Load<EquipmentData>("Weapons/IronBow");
     }
 }

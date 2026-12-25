@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DungeonAdventure.Player
 {
     /// <summary>
-    /// Bắn cung: giương cung, thả tên rồi hạ cung. PlayerCombat quyết định lúc nào được bắn.
+    /// Bắn cung: giương cung, thả tên rồi hạ cung. PlayerCombat và PlayerSkill quyết định lúc nào được bắn.
     /// Không dùng hoạt ảnh Attack vì hoạt ảnh đó vẽ sẵn thanh kiếm; hình cung là một Sprite riêng.
     /// </summary>
     public sealed class PlayerBow : MonoBehaviour
@@ -40,12 +40,14 @@ namespace DungeonAdventure.Player
             }
         }
 
-        public IEnumerator Shoot(Vector2 facing)
+        /// <param name="arrows">Số mũi tên bắn cùng lúc.</param>
+        /// <param name="spread">Góc giữa hai mũi tên cạnh nhau, tính bằng độ.</param>
+        public IEnumerator Shoot(Vector2 facing, int arrows = 1, float spread = 0f)
         {
             Draw(facing);
             yield return new WaitForSeconds(config.bowWindup);
 
-            Release(facing);
+            Release(facing, arrows, spread);
             yield return new WaitForSeconds(config.bowRecovery);
 
             bowRenderer.enabled = false;
@@ -68,7 +70,7 @@ namespace DungeonAdventure.Player
             bowRenderer.enabled = true;
         }
 
-        private void Release(Vector2 facing)
+        private void Release(Vector2 facing, int arrows, float spread)
         {
             Vector2 chest = (Vector2)transform.position + ChestOffset;
             Vector2 muzzle = chest + facing * MuzzleDistance;
@@ -80,7 +82,13 @@ namespace DungeonAdventure.Player
                 muzzle = chest;
             }
 
-            arrowPool.Get(muzzle).Launch(facing, config.arrowSpeed, stats.Current.BowAttack);
+            for (int i = 0; i < arrows; i++)
+            {
+                float angle = (i - (arrows - 1) * 0.5f) * spread;
+                Vector2 direction = Quaternion.Euler(0f, 0f, angle) * facing;
+                arrowPool.Get(muzzle).Launch(direction, config.arrowSpeed, stats.Current.BowAttack);
+            }
+
             sfxRequested.RaiseIfSet(shootClip);
         }
     }

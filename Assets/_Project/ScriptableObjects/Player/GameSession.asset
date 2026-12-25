@@ -16,3 +16,5 @@ MonoBehaviour:
   itemDatabase: {fileID: 11400000, guid: eac7838513dd62845bc98f0a89fd7501, type: 2}
   startingEquipment:
   - {fileID: 11400000, guid: 31f62ca7c1365114d93705518fa20103, type: 2}
+  ironSword: {fileID: 11400000, guid: 4d9e5bf57369f01419cf085b24871654, type: 2}
+  ironBow: {fileID: 11400000, guid: 54ed3f2bfb8990b4f85f95779a8e6521, type: 2}

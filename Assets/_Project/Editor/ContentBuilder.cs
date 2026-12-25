@@ -46,15 +46,15 @@ namespace DungeonAdventure.EditorTools
             });
         }
 
-        /// <summary>Dựng lại Boss và hai tầng dưới sau khi chỉnh độ khó, không đụng tới Tầng 1.</summary>
-        [MenuItem("Dungeon Adventure/Rebuild boss and floors 2-3")]
+        /// <summary>Dựng lại Boss và cả ba tầng sau khi chỉnh độ khó hoặc đồ trong rương.</summary>
+        [MenuItem("Dungeon Adventure/Rebuild boss and floors")]
         private static void RebuildBossAndFloors()
         {
             Run("build-floors", () =>
             {
                 Step("Data", DataBuilder.BuildAll);
                 Step("Boss", PrefabBuilder.BuildBoss);
-                Step("Scenes", () => SceneBuilder.BuildDungeons(SceneNames.Dungeon02, SceneNames.DungeonBoss));
+                Step("Scenes", () => SceneBuilder.BuildDungeons(SceneNames.Dungeon01, SceneNames.Dungeon02, SceneNames.DungeonBoss));
             });
         }
 

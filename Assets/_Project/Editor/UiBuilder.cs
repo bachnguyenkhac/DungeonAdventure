@@ -185,6 +185,7 @@ namespace DungeonAdventure.EditorTools
             TMP_Text healthPotion = QuickSlot("HealthPotion", hud, "Icon_HealthPotion", "K", 15f, out _);
             TMP_Text skill = QuickSlot("Skill", hud, "Icon_Spin", "Q", 125f, out Image cooldown);
             skill.gameObject.SetActive(false);
+            ShowSkill(skill.transform.parent.gameObject);
             TMP_Text manaPotion = QuickSlot("ManaPotion", hud, "Icon_ManaPotion", "L", 235f, out _);
 
             Image bossFill = Bar("BossBar", hud, Top, new Vector2(0f, -120f), new Vector2(900f, 40f), new Color32(0xB0, 0x2E, 0x4A, 0xFF));
@@ -266,7 +267,7 @@ namespace DungeonAdventure.EditorTools
             ShowWeapon(attack, SelectedWeaponIcon.Source.Selected);
             ShowWeapon(melee, SelectedWeaponIcon.Source.Melee);
             ShowWeapon(bow, SelectedWeaponIcon.Source.Bow);
-            TouchButton("Skill", root, "Icon_Spin", new Vector2(-290f, 60f), 150f, "<Gamepad>/buttonNorth");
+            ShowSkill(TouchButton("Skill", root, "Icon_Spin", new Vector2(-290f, 60f), 150f, "<Gamepad>/buttonNorth"));
             TouchButton("HealthPotion", root, "Icon_HealthPotion", new Vector2(-250f, 235f), 130f, "<Gamepad>/leftShoulder");
             TouchButton("ManaPotion", root, "Icon_ManaPotion", new Vector2(-90f, 295f), 130f, "<Gamepad>/rightShoulder");
             // Đặt cao hơn hàng ô nhanh của HUD để không đè lên trên màn hình 4:3.
@@ -274,6 +275,13 @@ namespace DungeonAdventure.EditorTools
 
             Inspector.Set(root.gameObject.AddComponent<TouchControls>(), "promptChanged", Event<StringEventChannel>("PromptChanged"), "interactButton", interact, "joystickKnob", knob);
             return root.gameObject;
+        }
+
+        /// <summary>Để hình kỹ năng tự đổi theo vũ khí đang chọn.</summary>
+        private static void ShowSkill(GameObject slot)
+        {
+            Inspector.Set(slot.transform.Find("Icon").gameObject.AddComponent<SkillIcon>(), "session", DataBuilder.Session,
+                "swordSkill", Sprite("UI/Icon_Spin"), "bowSkill", Sprite("UI/Icon_Volley"));
         }
 
         /// <summary>Để hình trên nút tự đổi theo vũ khí đang mặc.</summary>

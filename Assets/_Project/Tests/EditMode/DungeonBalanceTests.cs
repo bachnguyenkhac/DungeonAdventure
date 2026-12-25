@@ -25,15 +25,16 @@ namespace DungeonAdventure.Tests
             }
         }
 
-        [Test]
-        public void ArmorChestOnFloorTwo_AlsoHoldsSteelBow()
+        [TestCase(SceneNames.Dungeon01, "IronSword", "IronBow")]
+        [TestCase(SceneNames.Dungeon02, "LeatherArmor")]
+        public void FirstChest_HoldsDesignedGear(string floor, params string[] expected)
         {
-            Open(SceneNames.Dungeon02);
-            Chest chest = All<Chest>().Single(item => item.GetComponent<PersistentId>().Value.StartsWith("Dungeon_02/1_"));
+            Open(floor);
+            Chest chest = All<Chest>().Single(item => item.GetComponent<PersistentId>().Value.StartsWith(floor + "/1_"));
             SerializedProperty contents = new SerializedObject(chest).FindProperty("contents");
             string[] names = Enumerable.Range(0, contents.arraySize)
                 .Select(i => contents.GetArrayElementAtIndex(i).FindPropertyRelative("item").objectReferenceValue.name).ToArray();
-            CollectionAssert.AreEqual(new[] { "LeatherArmor", "SteelBow" }, names);
+            CollectionAssert.AreEqual(expected, names);
         }
 
         [TestCase(SceneNames.Dungeon01, 1f, 1f)]
