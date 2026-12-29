@@ -281,7 +281,7 @@ Assets/
 └── TextMesh Pro/           Tài nguyên TextMesh Pro
 Packages/                   Gói phụ thuộc Unity
 ProjectSettings/            Thiết lập project
-README.md, CREDITS.md
+README.md, CREDITS.md, HANDOFF.md
 ```
 
 ### Các thư mục mã nguồn (`Assets/_Project/Scripts`)
